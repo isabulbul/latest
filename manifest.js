@@ -23,12 +23,12 @@ const MIRROR_CATALOGS = [
 
 // Lists built from TVmaze's schedule (see upcoming.js).
 const UPCOMING_CATALOGS = [
-  { type: 'series', id: 'tvmaze-starting-30d', name: '30 Gün İçinde Başlayanlar' },
+  { type: 'series', id: 'tvmaze-starting-30d', name: '2 Ay İçinde Başlayanlar' },
 ];
 
 const manifest = {
   id: 'community.rmz.latestepisodes',
-  version: '1.6.0',
+  version: '1.6.1',
   name: 'Calendar Episodes',
   description: 'Shows with the newest episodes listed on rmz.cr, refreshed hourly.',
   resources: ['catalog'],

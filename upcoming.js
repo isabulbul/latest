@@ -1,12 +1,12 @@
 'use strict';
-// Builds the "starting within 30 days" list from TVmaze's public schedule (no API key).
+// Builds the "starting within 2 months" list from TVmaze's public schedule (no API key).
 // Keeps a show when an episode numbered 1 (series premiere or season premiere)
 // airs in the next DAYS days, on US or UK TV or on any streaming service.
 // The RMZ lists' show rules apply too (scraper.js showCheck): no reality, game
 // or talk shows, no soaps, nothing on blocklist.txt or with a blocked Cinemeta genre.
 const { showCheck } = require('./scraper');
 const API = 'https://api.tvmaze.com';
-const DAYS = 30;
+const DAYS = 60;
 const FEEDS = ['/schedule?country=US&date=', '/schedule?country=GB&date=', '/schedule/web?date='];
 const SKIP_TYPES = new Set(['News', 'Talk Show', 'Sports', 'Game Show', 'Award Show', 'Panel Show', 'Variety']);
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
