@@ -21,9 +21,14 @@ const MIRROR_CATALOGS = [
   },
 ];
 
+// Lists built from TVmaze's schedule (see upcoming.js).
+const UPCOMING_CATALOGS = [
+  { type: 'series', id: 'tvmaze-starting-30d', name: '30 Gün İçinde Başlayanlar' },
+];
+
 const manifest = {
   id: 'community.rmz.latestepisodes',
-  version: '1.5.0',
+  version: '1.6.0',
   name: 'Calendar Episodes',
   description: 'Shows with the newest episodes listed on rmz.cr, refreshed hourly.',
   resources: ['catalog'],
@@ -31,6 +36,7 @@ const manifest = {
   catalogs: [
     ...CATALOGS.map((c) => ({ type: 'series', id: c.id, name: c.name })),
     ...MIRROR_CATALOGS.map((c) => ({ type: c.type, id: c.id, name: c.name })),
+    ...UPCOMING_CATALOGS.map((c) => ({ type: c.type, id: c.id, name: c.name })),
   ],
   idPrefixes: ['tt'],
   behaviorHints: { configurable: false },
@@ -43,10 +49,10 @@ function withGenres(lists) {
   const options = [...count.keys()].sort((a, b) => a.localeCompare(b));
   return {
     ...manifest,
-    catalogs: manifest.catalogs.map((c) => (c.type === 'series' ? { ...c, extra: [{ name: 'genre', options, isRequired: false }] } : c)),
+    catalogs: manifest.catalogs.map((c) => (CATALOGS.some((x) => x.id === c.id) ? { ...c, extra: [{ name: 'genre', options, isRequired: false }] } : c)),
   };
 }
 
 const byGenre = (items, genre) => (genre ? items.filter((m) => (m.genres || []).includes(genre)) : items);
 
-module.exports = { manifest, CATALOGS, MIRROR_CATALOGS, CATALOG_ID, PAGE_SIZE, withGenres, byGenre };
+module.exports = { manifest, CATALOGS, MIRROR_CATALOGS, UPCOMING_CATALOGS, CATALOG_ID, PAGE_SIZE, withGenres, byGenre };

@@ -4,7 +4,9 @@
 const fs = require('fs');
 const path = require('path');
 const { scrape, tvmazeCache } = require('./scraper');
-const { CATALOGS, MIRROR_CATALOGS, PAGE_SIZE, withGenres, byGenre } = require('./manifest');
+const { CATALOGS, MIRROR_CATALOGS, UPCOMING_CATALOGS, PAGE_SIZE, withGenres, byGenre } = require('./manifest');
+const { upcomingSeries } = require('./upcoming');
+const SITE = 'https://isabulbul.github.io/latest';
 const EXTRA_EMPTY_PAGES = 200; // empty pages beyond the end of each list
 const GENRE_EXTRA_PAGES = 20;  // same, for genre-filtered lists
 const COMMON_STEPS = [20, 25, 50, 100]; // page sizes clients commonly ask with
@@ -70,6 +72,26 @@ const COMMON_STEPS = [20, 25, 50, 100]; // page sizes clients commonly ask with
       write(path.join(mdir, cat.id, `skip=${s}.json`), { metas: items.slice(s, s + PAGE_SIZE) });
     }
     console.log(`mirror ${cat.id}: ${items.length} items`);
+  }
+  // TVmaze-based lists. If TVmaze fails, keep serving the list that is live now.
+  for (const cat of UPCOMING_CATALOGS) {
+    let items = [];
+    try {
+      items = await upcomingSeries();
+    } catch (err) {
+      console.error(`Upcoming ${cat.id} failed: ${err.message}; reusing the live list`);
+      try {
+        const res = await fetch(`${SITE}/catalog/${cat.type}/${cat.id}.json`, { signal: AbortSignal.timeout(30000) });
+        if (res.ok) items = (await res.json()).metas || [];
+      } catch (e) { /* nothing live yet */ }
+    }
+    const udir = path.join(out, 'catalog', cat.type);
+    fs.mkdirSync(path.join(udir, cat.id), { recursive: true });
+    write(path.join(udir, `${cat.id}.json`), { metas: items.slice(0, PAGE_SIZE) });
+    for (const s of skips(items.length, EXTRA_EMPTY_PAGES)) {
+      write(path.join(udir, cat.id, `skip=${s}.json`), { metas: items.slice(s, s + PAGE_SIZE) });
+    }
+    console.log(`upcoming ${cat.id}: ${items.length} items`);
   }
   fs.writeFileSync(path.join(out, 'index.html'),
     `<!doctype html><meta charset="utf-8"><title>${manifest.name}</title><p>${manifest.name} — ${metas.length} shows, updated ${new Date().toISOString()}</p><p>Install: add this site's <a href="manifest.json">manifest.json</a> URL in Nuvio or Stremio.</p>`);
