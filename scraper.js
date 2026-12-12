@@ -489,4 +489,18 @@ async function scrape() {
   return lists;
 }
 
-module.exports = { tvmazeCache, scrape, parse, toMeta, filterShows, extractMirrors, mergeSources, eztvName };
+// The same show-level rules filterShows applies, for lists built elsewhere
+// (upcoming.js). tv = TVmaze show object. Returns { reason } when the show is
+// blocked, otherwise { genres } with Cinemeta's genre names.
+async function showCheck(id, name, tv) {
+  if (BLOCKLIST.includes(id.toLowerCase()) || BLOCKLIST.includes(String(name).toLowerCase())) return { reason: 'blocklist.txt' };
+  if (tv && tv.type && TVMAZE_BLOCK_TYPES.includes(tv.type.toLowerCase())) return { reason: `TVmaze: ${tv.type}` };
+  const days = (tv && tv.schedule && tv.schedule.days) || [];
+  if (tv && tv.type === 'Scripted' && days.length >= TVMAZE_SOAP_DAYS) return { reason: `TVmaze: Scripted, airs ${days.length} days a week (soap)` };
+  const info = await cinemeta(id);
+  const banned = info && info.genres.find((g) => BLOCK_GENRES.includes(g));
+  if (banned) return { reason: `Cinemeta: ${info.genreNames.join(', ')}` };
+  return { genres: (info && info.genreNames) || [] };
+}
+
+module.exports = { showCheck, tvmazeCache, scrape, parse, toMeta, filterShows, extractMirrors, mergeSources, eztvName };

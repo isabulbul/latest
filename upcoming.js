@@ -2,6 +2,9 @@
 // Builds the "starting within 30 days" list from TVmaze's public schedule (no API key).
 // Keeps a show when an episode numbered 1 (series premiere or season premiere)
 // airs in the next DAYS days, on US or UK TV or on any streaming service.
+// The RMZ lists' show rules apply too (scraper.js showCheck): no reality, game
+// or talk shows, no soaps, nothing on blocklist.txt or with a blocked Cinemeta genre.
+const { showCheck } = require('./scraper');
 const API = 'https://api.tvmaze.com';
 const DAYS = 30;
 const FEEDS = ['/schedule?country=US&date=', '/schedule?country=GB&date=', '/schedule/web?date='];
@@ -24,6 +27,8 @@ async function getJson(url) {
 
 async function upcomingSeries() {
   const shows = new Map();
+  const seen = new Set();
+  const dropped = [];
   const start = Date.now();
   for (let i = 0; i <= DAYS; i++) {
     const day = new Date(start + i * 864e5).toISOString().slice(0, 10);
@@ -35,7 +40,10 @@ async function upcomingSeries() {
         if (ep.season > 100) continue; // year-numbered seasons of soaps and annuals
         if (SKIP_TYPES.has(show.type)) continue;
         const imdb = show.externals && show.externals.imdb;
-        if (!imdb || shows.has(imdb)) continue;
+        if (!imdb || shows.has(imdb) || seen.has(imdb)) continue;
+        seen.add(imdb);
+        const check = await showCheck(imdb, show.name, show);
+        if (check.reason) { dropped.push(`${show.name} [${imdb}] - ${check.reason}`); continue; }
         const channel = (show.network || show.webChannel || {}).name || '';
         const when = trDate(ep.airdate);
         const what = ep.season === 1 ? 'Yeni dizi' : `${ep.season}. sezon`;
@@ -44,7 +52,7 @@ async function upcomingSeries() {
           type: 'series',
           name: show.name,
           poster: show.image && (show.image.original || show.image.medium),
-          genres: show.genres || [],
+          genres: check.genres.length ? check.genres : show.genres || [],
           releaseInfo: ep.airdate.slice(0, 4),
           description: `🗓 ${when} · ${what}${channel ? ` · ${channel}` : ''}\n\n${stripHtml(show.summary)}`,
           airdate: ep.airdate,
@@ -53,6 +61,7 @@ async function upcomingSeries() {
       await sleep(300); // TVmaze allows about 20 calls per 10 seconds
     }
   }
+  console.log(`upcoming: ${shows.size} kept, ${dropped.length} dropped:\n  ${dropped.join('\n  ')}`);
   return [...shows.values()]
     .sort((a, b) => a.airdate.localeCompare(b.airdate))
     .map(({ airdate, ...meta }) => meta);
