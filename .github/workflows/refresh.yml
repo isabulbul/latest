@@ -35,6 +35,7 @@ jobs:
       - name: Scrape and build static addon
         env:
           FLARESOLVERR_URL: http://localhost:8191/v1
+          AIOMETA_URL: ${{ secrets.AIOMETA_URL }}
         run: node build-static.js public
       - uses: actions/upload-pages-artifact@v3
         with:

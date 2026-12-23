@@ -26,9 +26,15 @@ const UPCOMING_CATALOGS = [
   { type: 'series', id: 'tvmaze-starting-30d', name: '2 Ay İçinde Başlayanlar' },
 ];
 
+// Lists built from the user's Simkl anime lists (see simkl-anime.js).
+const SIMKL_CATALOGS = [
+  { type: 'series', id: 'simkl-anime-watching', name: 'Devam Ettiğim Animeler', key: 'watching' },
+  { type: 'series', id: 'simkl-anime-completed', name: 'Tamamladığım Animeler', key: 'completed' },
+];
+
 const manifest = {
   id: 'community.rmz.latestepisodes',
-  version: '1.6.1',
+  version: '1.7.0',
   name: 'Calendar Episodes',
   description: 'Shows with the newest episodes listed on rmz.cr, refreshed hourly.',
   resources: ['catalog'],
@@ -37,6 +43,7 @@ const manifest = {
     ...CATALOGS.map((c) => ({ type: 'series', id: c.id, name: c.name })),
     ...MIRROR_CATALOGS.map((c) => ({ type: c.type, id: c.id, name: c.name })),
     ...UPCOMING_CATALOGS.map((c) => ({ type: c.type, id: c.id, name: c.name })),
+    ...SIMKL_CATALOGS.map((c) => ({ type: c.type, id: c.id, name: c.name })),
   ],
   idPrefixes: ['tt'],
   behaviorHints: { configurable: false },
@@ -55,4 +62,4 @@ function withGenres(lists) {
 
 const byGenre = (items, genre) => (genre ? items.filter((m) => (m.genres || []).includes(genre)) : items);
 
-module.exports = { manifest, CATALOGS, MIRROR_CATALOGS, UPCOMING_CATALOGS, CATALOG_ID, PAGE_SIZE, withGenres, byGenre };
+module.exports = { manifest, CATALOGS, MIRROR_CATALOGS, UPCOMING_CATALOGS, SIMKL_CATALOGS, CATALOG_ID, PAGE_SIZE, withGenres, byGenre };
