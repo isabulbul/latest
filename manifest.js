@@ -27,18 +27,23 @@ const UPCOMING_CATALOGS = [
 ];
 
 // Lists built from the user's Simkl anime lists (see simkl-anime.js).
+// Watch-history lists from the user's Nuvio history (history.js). The anime
+// ids keep their old simkl- names so existing collection sources still work.
 const SIMKL_CATALOGS = [
-  { type: 'series', id: 'simkl-anime-watching', name: 'Devam Ettiğim Animeler', key: 'watching' },
-  { type: 'series', id: 'simkl-anime-completed', name: 'Tamamladığım Animeler', key: 'completed' },
+  { type: 'series', id: 'simkl-anime-watching', name: 'Devam Ettiğim Animeler', key: 'animeWatching' },
+  { type: 'series', id: 'simkl-anime-completed', name: 'Tamamladığım Animeler', key: 'animeCompleted' },
+  { type: 'series', id: 'nuvio-shows-watching', name: 'Devam Ettiğim Diziler', key: 'showsWatching' },
+  { type: 'series', id: 'nuvio-shows-completed', name: 'Tamamladığım Diziler', key: 'showsCompleted' },
+  { type: 'movie', id: 'nuvio-movies-watched', name: 'İzlediğim Filmler', key: 'movies' },
 ];
 
 const manifest = {
   id: 'community.rmz.latestepisodes',
-  version: '1.7.0',
+  version: '1.8.0',
   name: 'Calendar Episodes',
   description: 'Shows with the newest episodes listed on rmz.cr, refreshed hourly.',
   resources: ['catalog'],
-  types: ['series', 'tv'],
+  types: ['series', 'tv', 'movie'],
   catalogs: [
     ...CATALOGS.map((c) => ({ type: 'series', id: c.id, name: c.name })),
     ...MIRROR_CATALOGS.map((c) => ({ type: c.type, id: c.id, name: c.name })),
