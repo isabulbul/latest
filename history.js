@@ -17,7 +17,10 @@ const STILL_AIRING = /continu|returning|currently airing|in production/i;
 
 async function json(url, opts = {}) {
   const res = await fetch(url, { signal: AbortSignal.timeout(60000), ...opts });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url.split('?')[0]}`);
+  if (!res.ok) {
+    const body = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+    throw new Error(`HTTP ${res.status} for ${url.split('?')[0]}: ${body}`);
+  }
   return res.json();
 }
 
